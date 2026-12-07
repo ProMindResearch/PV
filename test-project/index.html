@@ -1387,12 +1387,8 @@ function numfmt(el) {
       ${opts.appt ? `<p style="font-size:20px">Hẹn phỏng vấn tiếp: <b>${esc(opts.appt.date.slice(8, 10) + "/" + opts.appt.date.slice(5, 7) + "/" + opts.appt.date.slice(0, 4))}${opts.appt.time ? " lúc " + esc(opts.appt.time) : ""}</b></p>` : ""}
       ${contactBox(contactInfo(cur.answers), REF)}
       <p class="muted">Phiếu đang gửi lên OneDrive. DP sẽ gửi lại <b>link làm tiếp</b> cho PVV (cột "Link làm tiếp" trong Link list) để phỏng vấn tiếp buổi sau.</p>
-      <p class="muted">Sao lưu: có thể copy link làm tiếp bên dưới và tự giữ.</p>
-      <textarea readonly id="rlink" style="width:100%;height:90px;font-size:12px">${esc(rec.ResumeLink)}</textarea>
-      <button class="ghost" id="rcopy" type="button" style="margin-top:8px">Copy link làm tiếp</button>
     </main>
     <div class="nav qnav"><div class="in"><button class="nx" id="home">Về màn hình chính &gt;&gt;</button></div></div>`;
-    document.getElementById("rcopy").onclick = () => { const t = document.getElementById("rlink"); t.select(); try { navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand("copy"); } };
     document.getElementById("home").onclick = () => { iv = null; render.home(); };
   }
   // Điểm hẹn lại do Script_PV quy định (cột Pause): trả lời xong câu đó -> trang hẹn ngày -> lưu phần dở -> kết thúc link
