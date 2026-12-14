@@ -110,6 +110,7 @@ table.mtx{border-collapse:separate;border-spacing:0;width:100%;font-size:15px;ba
 .mtx .goth{display:none;margin:4px auto 2px;font-size:14px;padding:4px 6px;width:130px;max-width:none}
 .mtx .goth.on{display:block}
 @media (max-width:640px){.mtx th.rlab{min-width:110px;font-size:14px}.mtx td label{min-height:40px}}
+.optfix{margin-top:2px}
 .optgrid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:10px}
 .optgrid .opt{margin:5px 0}
 .optgrid img.lbl{max-height:150px}
@@ -1869,10 +1870,14 @@ function numfmt(el) {
     const spHtml = spOpts.length ? `<div class="spc">${spOpts.map(o => `<label class="opt spo"><input type="checkbox" name="sp" value="${o.code}" ${spVal && spVal.code === o.code ? "checked" : ""}>${SHOWCODE ? `<span class="code">${o.code}</span>` : ""}<span style="flex:1">${lbl(o)}</span></label>`).join("")}</div>` : "";
     const grid = (html) => cols > 1 ? `<div class="optgrid" style="--cols:${cols};--cols-sm:${Math.min(cols, 2)}">${html}</div>` : html;
     if (t === "sa" || t === "ma") {
-      body = grid(opts.map(o => `<label class="opt${q.locked ? " lk" : ""}"><input type="${t === "ma" ? "checkbox" : "radio"}" name="ans" value="${o.code}"
-        ${vals.includes(o.code) ? "checked" : ""} ${q.locked ? "disabled" : ""} ${o.exclusive ? "data-excl=1" : ""}>
+      const optHtml = (o) => `<label class="opt"><input type="${t === "ma" ? "checkbox" : "radio"}" name="ans" value="${o.code}"
+        ${vals.includes(o.code) ? "checked" : ""} ${o.exclusive ? "data-excl=1" : ""}>
         ${SHOWCODE ? `<span class="code">${o.code}</span>` : ""}<span style="flex:1">${lbl(o)}
-        ${o.other ? `<input class="oth" type="text" name="oth_${o.code}" value="${esc(oth(o.code))}" placeholder="Ghi rõ" data-code="${o.code}">` : ""}</span></label>`).join(""));
+        ${o.other ? `<input class="oth" type="text" name="oth_${o.code}" value="${esc(oth(o.code))}" placeholder="Ghi rõ" data-code="${o.code}">` : ""}</span></label>`;
+      const fx = (o) => o.exclusive || o.other || o.fixed;
+      if (q.random && cols > 1 && opts.some(fx) && opts.some(o => !fx(o))) {     // câu random nhiều cột: các đáp án cố định (Khác / không có / Fixed) xếp riêng bên dưới, mỗi đáp án 1 dòng
+        body = grid(opts.filter(o => !fx(o)).map(optHtml).join("")) + `<div class="optfix">${opts.filter(fx).map(optHtml).join("")}</div>`;
+      } else body = grid(opts.map(optHtml).join(""));
     } else if (t === "scale") {
       body = `<div class="scale">${opts.map(o => `<label class="opt"><input type="radio" name="ans" value="${o.code}" ${vals.includes(o.code) ? "checked" : ""}>
         ${SHOWCODE || o.label === String(o.code) ? `<b>${o.code}</b>` : ""}${imgUrl(o.image) ? lbl(o, true) : (o.label !== String(o.code) ? `<span class="${SHOWCODE ? "muted" : ""}">${fmt(o.label)}</span>` : "")}</label>`).join("")}</div>`;
